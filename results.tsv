@@ -1,2 +1,3 @@
 commit	val_bpb	memory_gb	status	description
 a595b2e	1.580913	0.0	keep	baseline
+ec38cb8	1.449632	0.0	keep	reduce batch 4x (DEVICE=8 TOTAL=16K) → 440 steps
