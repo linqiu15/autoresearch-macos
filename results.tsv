@@ -31,3 +31,4 @@ afc302f	1.494924	0.0	discard	Muon momentum target 0.90 worse (also throttled 597
 d42bee4	1.504823	0.0	discard	WEIGHT_DECAY 0.1 throttled run (597 steps 0.09 MFU)
 0415646	1.501228	0.0	discard	WARMDOWN_RATIO 0.4 throttled (598 steps 0.09 MFU)
 df09b27	1.431694	0.0	keep	cosine warmdown (stays high longer) beats linear → NEW BEST
+91f1f92	1.431353	0.0	keep	WARMDOWN_RATIO 0.6 cosine slightly better than 0.5
