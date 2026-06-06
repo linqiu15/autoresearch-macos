@@ -12,3 +12,4 @@ be7deec	1.441431	0.0	discard	ADAM beta1 0.8→0.9 no improvement
 b3bc6c3	1.499464	0.0	discard	depth=6 aspect=42 (15M params, 618 steps) worse than depth=4
 78a02f3	1.452528	0.0	discard	MQA n_kv_head=1 worse (KV heads matter)
 c21b7a3	1.451423	0.0	discard	5% warmup slightly worse
+be52a9b	1.445124	0.0	discard	VE all layers slightly worse (alternating is better)
