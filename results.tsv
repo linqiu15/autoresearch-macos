@@ -21,3 +21,4 @@ c16f399	1.441589	0.0	discard	WEIGHT_DECAY 0.2→0.0 slightly worse
 94f2ecf	1.445128	0.0	discard	EMBEDDING_LR 0.6→1.0 worse
 489a2cf	1.495399	0.0	discard	MLP 4x→3x slower on MPS + much worse quality
 2e7db03	1.557444	0.0	discard	label smoothing 0.1 hurts LM quality + slower (587 steps)
+e713b72	1.493296	0.0	discard	remove softcap causes instability (646 steps)
