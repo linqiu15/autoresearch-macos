@@ -480,7 +480,7 @@ class MuonAdamW(torch.optim.Optimizer):
 # ---------------------------------------------------------------------------
 
 # Model architecture
-ASPECT_RATIO = 80       # model_dim = depth * ASPECT_RATIO
+ASPECT_RATIO = 64       # model_dim = depth * ASPECT_RATIO
 HEAD_DIM = 128          # target head dimension for attention
 KV_HEAD_RATIO = 1       # n_kv_head = n_head / KV_HEAD_RATIO (1=MHA, 2=MQA for 2 heads)
 WINDOW_PATTERN = "L"    # sliding window pattern: L=full, S=half context
@@ -597,7 +597,7 @@ def get_muon_momentum(step):
     return (1 - frac) * 0.85 + frac * 0.95
 
 def get_weight_decay(progress):
-    return WEIGHT_DECAY * (1 - progress)
+    return WEIGHT_DECAY * get_lr_multiplier(progress)
 
 # ---------------------------------------------------------------------------
 # Training loop
