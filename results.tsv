@@ -1,3 +1,7 @@
 commit	val_bpb	memory_gb	status	description
 a595b2e	1.580913	0.0	keep	baseline
 ec38cb8	1.449632	0.0	keep	reduce batch 4x (DEVICE=8 TOTAL=16K) → 440 steps
+5d07899	1.441205	0.0	keep	reduce batch 2x more (DEVICE=4 TOTAL=8K) → 832 steps
+58232de	1.765583	0.0	discard	depth=8 (50M params) too few steps (235) to converge
+ff4c03d	1.447394	0.0	discard	warmdown 0.5→0.2 slightly worse (warmdown helps)
+fc8f3bc	1.535501	0.0	discard	HEAD_DIM 128→64 slower on MPS and worse quality
