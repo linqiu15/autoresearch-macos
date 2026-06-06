@@ -23,3 +23,4 @@ c16f399	1.441589	0.0	discard	WEIGHT_DECAY 0.2→0.0 slightly worse
 2e7db03	1.557444	0.0	discard	label smoothing 0.1 hurts LM quality + slower (587 steps)
 e713b72	1.493296	0.0	discard	remove softcap causes instability (646 steps)
 f35ae5e	1.588314	0.0	discard	ASPECT_RATIO 80 (dim=384, 19.7M, 407 steps) much worse
+527de02	1.500529	0.0	discard	WD proportional to LR keeps WD too high early (worse)

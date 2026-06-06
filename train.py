@@ -519,8 +519,8 @@ device = torch.device(device_type)
 # Autocast context
 if device_type == "cuda":
     autocast_ctx = torch.amp.autocast(device_type="cuda", dtype=torch.bfloat16)
-elif device_type == "cpu":
-    autocast_ctx = torch.amp.autocast(device_type="cpu", dtype=torch.bfloat16)
+elif device_type == "mps":
+    autocast_ctx = torch.amp.autocast(device_type="mps", dtype=torch.bfloat16)
 else:
     import contextlib
     autocast_ctx = contextlib.nullcontext()
@@ -597,7 +597,7 @@ def get_muon_momentum(step):
     return (1 - frac) * 0.85 + frac * 0.95
 
 def get_weight_decay(progress):
-    return WEIGHT_DECAY * get_lr_multiplier(progress)
+    return WEIGHT_DECAY * (1 - progress)
 
 # ---------------------------------------------------------------------------
 # Training loop
