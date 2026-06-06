@@ -77,3 +77,4 @@ f7d97d8	1.454293	0.0	discard	SCALAR_LR 0.5→0.3 much worse (x0_lambdas need hig
 d143a90	1.438193	0.0	discard	WEIGHT_DECAY 0.2→0.25 worse (0.2 definitively optimal, searched 0.15/0.25/0.3 all worse)
 aa91f8d	1.435297	0.0	discard	gradient clipping max_norm=1.0 worse (no clip is optimal, NS orthog needs full gradients)
 902bec5	1.434862	0.0	discard	constant Muon momentum 0.95 worse (0.85→0.95 ramp essential for early stability)
+b937e67	1.424942	0.0	discard	x0_lambdas beta2 0.99→0.995 marginally worse (0.99 faster adaptation better for scalars)
