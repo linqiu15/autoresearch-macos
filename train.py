@@ -308,8 +308,9 @@ class GPT(nn.Module):
         logits = softcap * torch.tanh(logits / softcap)
 
         if targets is not None:
+            ls = 0.1 if self.training else 0.0
             loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1),
-                                   ignore_index=-1, reduction=reduction)
+                                   ignore_index=-1, reduction=reduction, label_smoothing=ls)
             return loss
         return logits
 
@@ -499,7 +500,7 @@ FINAL_LR_FRAC = 0.1     # final LR as fraction of initial
 
 # Model size
 DEPTH = 4               # number of transformer layers
-MLP_MULT = 3            # MLP width multiplier (4=standard, 3=narrower/faster)
+MLP_MULT = 4            # MLP width multiplier
 DEVICE_BATCH_SIZE = 4   # per-device batch size (reduce if OOM)
 
 # ---------------------------------------------------------------------------
