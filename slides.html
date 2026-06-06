@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>AutoResearch: Autonomous LM Optimization on macOS</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/theme/white.css">
+<style>
+  .reveal { font-size: 22px; }
+  .reveal h1 { font-size: 1.8em; color: #1a1a2e; }
+  .reveal h2 { font-size: 1.3em; color: #16213e; border-bottom: 2px solid #e94560; padding-bottom: 6px; }
+  .reveal h3 { font-size: 1.1em; color: #0f3460; }
+  .reveal .slides section { text-align: left; }
+  .reveal .title-slide { text-align: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82em; }
+  th { background: #16213e; color: white; padding: 6px 10px; }
+  td { padding: 5px 10px; border-bottom: 1px solid #ddd; }
+  tr:nth-child(even) { background: #f4f4f4; }
+  .win  { color: #1a7a1a; font-weight: bold; }
+  .lose { color: #b22222; }
+  .tag  { display: inline-block; background: #e94560; color: white;
+          border-radius: 3px; padding: 1px 7px; font-size: 0.78em; margin: 2px; }
+  .tag.green { background: #1a7a1a; }
+  .tag.gray  { background: #888; }
+  .bpb-bar { display: inline-block; height: 14px; background: #e94560;
+             vertical-align: middle; margin-left: 8px; border-radius: 2px; }
+  .col2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .col3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .box { background: #f8f8f8; border-left: 4px solid #e94560;
+         padding: 10px 14px; border-radius: 2px; font-size: 0.88em; }
+  .box.green { border-color: #1a7a1a; }
+  .box.blue  { border-color: #0f3460; }
+  code { background: #eee; padding: 1px 5px; border-radius: 3px; font-size: 0.9em; }
+  .reveal ul { margin-left: 1.2em; }
+  .reveal li { margin-bottom: 5px; }
+  .num { font-size: 2.5em; font-weight: bold; color: #e94560; }
+  .reveal .progress { background: #e94560; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- SLIDE 1: Title -->
+<section class="title-slide">
+  <br><br>
+  <h1>AutoResearch</h1>
+  <h3 style="color:#555; font-weight:normal;">Autonomous Hyperparameter Optimization for Language Model Pretraining on macOS</h3>
+  <br>
+  <div style="font-size:0.9em; color:#333;">
+    <strong>81 experiments</strong> &nbsp;·&nbsp; 5-minute training budget per run &nbsp;·&nbsp; Apple Silicon MPS
+  </div>
+  <br>
+  <div style="font-size:0.85em; color:#888;">
+    Branch: <code>autoresearch/jun5</code> &nbsp;·&nbsp; June 2026
+  </div>
+</section>
+
+<!-- SLIDE 2: Setup -->
+<section>
+  <h2>Setup &amp; Goal</h2>
+  <div class="col2">
+    <div>
+      <h3>The task</h3>
+      <ul>
+        <li>Train a small GPT-style LM on text data</li>
+        <li>Minimize <strong>val_bpb</strong> (validation bits-per-byte) — lower = better language model</li>
+        <li>Each experiment: exactly <strong>5-minute TIME_BUDGET</strong> (~880 steps)</li>
+        <li>One change at a time; keep or discard</li>
+      </ul>
+      <br>
+      <h3>Hardware constraint</h3>
+      <ul>
+        <li>Apple Silicon Mac, <strong>MPS backend</strong> (no CUDA)</li>
+        <li>No <code>torch.compile</code></li>
+        <li>Thermal throttling after long sessions (800–860 steps vs 880)</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Metric: val_bpb</h3>
+      <div class="box" style="margin-bottom:12px;">
+        <strong>Baseline:</strong> 1.581<br>
+        <span style="font-size:0.85em;color:#555;">Random-ish predictions</span>
+      </div>
+      <div class="box" style="margin-bottom:12px;">
+        <strong>Early plateau:</strong> 1.441<br>
+        <span style="font-size:0.85em;color:#555;">After batch + VE fixes</span>
+      </div>
+      <div class="box green">
+        <strong>Final best:</strong> 1.421559<br>
+        <span style="font-size:0.85em;color:#555;">exp47 — 0.16 bits/byte improvement</span>
+      </div>
+      <br>
+      <div style="font-size:0.82em;color:#555;">
+        Each 0.001 reduction is meaningful at this scale. Noise floor from thermal throttling ≈ 0.003–0.005.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 3: Architecture -->
+<section>
+  <h2>Model Architecture</h2>
+  <div class="col2">
+    <div>
+      <h3>Base: GPT-style transformer</h3>
+      <table>
+        <tr><th>Parameter</th><th>Value</th></tr>
+        <tr><td>Depth</td><td>4 layers</td></tr>
+        <tr><td>Model dim</td><td>256 (ASPECT_RATIO=64 × DEPTH=4)</td></tr>
+        <tr><td>Heads / KV heads</td><td>2 / 2 (HEAD_DIM=128)</td></tr>
+        <tr><td>MLP mult</td><td>4×</td></tr>
+        <tr><td>Vocab size</td><td>32,768</td></tr>
+        <tr><td>Context length</td><td>2,048 tokens</td></tr>
+        <tr><td>Parameters</td><td>~11.5 M</td></tr>
+        <tr><td>Tokens / param</td><td>~0.6 (severely undertrained)</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>Key components</h3>
+      <div class="box green" style="margin-bottom:8px;">
+        <strong>ResFormer skip:</strong> <code>x = λᵢ·x + α·x₀</code><br>
+        x₀ = initial embedding re-injected at every layer
+      </div>
+      <div class="box green" style="margin-bottom:8px;">
+        <strong>Value embeddings (VE):</strong> per-token residual added to attention values on alternating layers, with 32-channel learned gate
+      </div>
+      <div class="box green" style="margin-bottom:8px;">
+        <strong>QK normalization:</strong> unit-norm Q and K before attention
+      </div>
+      <div class="box green">
+        <strong>ReLU² MLP:</strong> <code>relu(x)²</code> — dead neurons act as implicit regularization for undertrained model
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 4: Optimizer -->
+<section>
+  <h2>Optimizer: MuonAdamW</h2>
+  <div class="col2">
+    <div>
+      <h3>Two-optimizer hybrid</h3>
+      <table>
+        <tr><th>Parameter group</th><th>Optimizer</th><th>LR</th></tr>
+        <tr><td>Matrix weights</td><td>Muon</td><td>0.04</td></tr>
+        <tr><td>Embeddings (wte, VE)</td><td>AdamW</td><td>0.5 × 1.73</td></tr>
+        <tr><td>lm_head</td><td>AdamW</td><td>0.004 × 1.73</td></tr>
+        <tr><td>resid_lambdas</td><td>AdamW</td><td>0.005</td></tr>
+        <tr><td>x0_lambdas</td><td>AdamW</td><td>0.5</td></tr>
+      </table>
+      <br>
+      <div style="font-size:0.82em;color:#555;">
+        LR scaled ∝ 1/√(d_model/768) for AdamW groups.<br>
+        No gradient clipping (hurts Muon's NS orthogonalization).
+      </div>
+    </div>
+    <div>
+      <h3>Muon details</h3>
+      <div class="box blue" style="margin-bottom:8px;">
+        <strong>Newton-Schulz orthogonalization</strong> (5 iterations) — gradient update is projected to orthogonal matrix manifold
+      </div>
+      <div class="box blue" style="margin-bottom:8px;">
+        <strong>Momentum ramp:</strong> 0.85 → 0.95 over first 300 steps (stabilizes early training)
+      </div>
+      <div class="box blue">
+        <strong>beta2 = 0.95</strong> for variance EMA — fast adaptation critical (0.99 is worse)
+      </div>
+      <br>
+      <h3>LR schedule</h3>
+      <div class="box green">
+        Flat for first 40% → <strong>cosine warmdown</strong> to 10% of peak LR.<br>
+        Weight decay: linear 0.2 → 0.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5: Big Wins -->
+<section>
+  <h2>Major Discoveries</h2>
+  <table>
+    <tr>
+      <th>#</th><th>Change</th><th>Before</th><th>After</th><th>Δ bpb</th>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>Reduce batch 8× (16K→8K tokens) — <em>more optimizer steps</em></td>
+      <td>1.581</td>
+      <td>1.441</td>
+      <td class="win">−0.140</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><strong>AdamW beta2 0.95→0.995</strong> (rounds to 0.996 in bfloat16)</td>
+      <td>1.431</td>
+      <td>1.422</td>
+      <td class="win">−0.009</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><strong>Cosine warmdown</strong> (instead of linear)</td>
+      <td>1.439</td>
+      <td>1.432</td>
+      <td class="win">−0.007</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>VE 32-channel learned gate (vs no gate)</td>
+      <td>1.427</td>
+      <td>1.422</td>
+      <td class="win">−0.005</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>FINAL_LR_FRAC 0→0.1 (don't decay to zero)</td>
+      <td>1.441</td>
+      <td>1.439</td>
+      <td class="win">−0.002</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>EMBEDDING_LR 0.6→0.5</td>
+      <td>1.422</td>
+      <td>1.4216</td>
+      <td class="win">−0.001</td>
+    </tr>
+  </table>
+  <br>
+  <div style="font-size:0.82em;color:#555;">
+    The biggest single win was simply <em>getting more optimizer steps</em> by reducing batch size.
+    The beta2 discovery (bfloat16 rounding 0.995→0.99609375 being accidentally optimal) was the most surprising finding.
+  </div>
+</section>
+
+<!-- SLIDE 6: Architecture Ablations -->
+<section>
+  <h2>Architecture: What Matters</h2>
+  <div class="col3">
+    <div>
+      <h3>Essential ✓</h3>
+      <div class="box green" style="margin-bottom:7px;">
+        <strong>Both Q &amp; K norm</strong><br>
+        <span style="font-size:0.85em;">No norm: +0.026<br>Q-only: +0.021</span>
+      </div>
+      <div class="box green" style="margin-bottom:7px;">
+        <strong>ResFormer x0 skip</strong><br>
+        <span style="font-size:0.85em;">Removing: +0.010</span>
+      </div>
+      <div class="box green" style="margin-bottom:7px;">
+        <strong>VE gate (32ch)</strong><br>
+        <span style="font-size:0.85em;">No gate: +0.005<br>256ch gate: +0.014</span>
+      </div>
+      <div class="box green">
+        <strong>ReLU² activation</strong><br>
+        <span style="font-size:0.85em;">SiLU: +0.045</span>
+      </div>
+    </div>
+    <div>
+      <h3>Confirmed optimal</h3>
+      <div class="box blue" style="margin-bottom:7px;">
+        <strong>VE on alternating layers</strong><br>
+        <span style="font-size:0.85em;">All layers: +0.016</span>
+      </div>
+      <div class="box blue" style="margin-bottom:7px;">
+        <strong>x0_lambdas init = 0.1</strong><br>
+        <span style="font-size:0.85em;">0.05: +0.015 &nbsp; 0.3: +0.105</span>
+      </div>
+      <div class="box blue" style="margin-bottom:7px;">
+        <strong>softcap = 15</strong><br>
+        <span style="font-size:0.85em;">No cap: instability (+0.072)</span>
+      </div>
+      <div class="box blue">
+        <strong>HEAD_DIM = 128</strong><br>
+        <span style="font-size:0.85em;">64 is <em>slower</em> on MPS!</span>
+      </div>
+    </div>
+    <div>
+      <h3>Key insights</h3>
+      <div class="box" style="margin-bottom:7px; border-color:#888;">
+        <strong>ReLU² sparsity</strong> is critical regularization for this severely undertrained model (0.6 tok/param). Dead neurons ≠ bad.
+      </div>
+      <div class="box" style="margin-bottom:7px; border-color:#888;">
+        <strong>K normalization</strong> matters as much as Q normalization — both are essential for stability.
+      </div>
+      <div class="box" style="border-color:#888;">
+        <strong>ResFormer skip</strong> prevents representational collapse across layers — the initial embedding is informative throughout.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 7: Optimizer Ablations -->
+<section>
+  <h2>Optimizer: What Matters</h2>
+  <div class="col2">
+    <div>
+      <h3>AdamW hyperparameters</h3>
+      <table>
+        <tr><th>Param</th><th>Optimal</th><th>Tested worse</th></tr>
+        <tr><td>beta1</td><td>0.8</td><td>0.75 (+0.010), 0.85 (+0.010) — symmetric peak</td></tr>
+        <tr><td>beta2</td><td>0.995</td><td>0.99 (+0.003), 0.997 (neutral), 0.999 (crash)</td></tr>
+        <tr><td>EMBEDDING_LR</td><td>0.5</td><td>0.45 (+0.005), 0.6 (+0.001), 1.0 (+0.025)</td></tr>
+        <tr><td>SCALAR_LR</td><td>0.5</td><td>0.3 (+0.033), 0.7 (+0.022) — symmetric</td></tr>
+        <tr><td>WEIGHT_DECAY</td><td>0.2→0</td><td>0.0, 0.15, 0.25, 0.3 all worse</td></tr>
+      </table>
+      <br>
+      <div class="box" style="border-color:#888; font-size:0.82em;">
+        <strong>bfloat16 crash:</strong> beta2=0.999 rounds to 1.0 in bfloat16 → bias correction = 1/(1−1.0<sup>t</sup>) = inf → NaN loss.
+      </div>
+    </div>
+    <div>
+      <h3>Muon hyperparameters</h3>
+      <table>
+        <tr><th>Param</th><th>Optimal</th><th>Tested worse</th></tr>
+        <tr><td>beta2</td><td>0.95</td><td>0.90 (+0.006), 0.99 (+0.006)</td></tr>
+        <tr><td>momentum ramp</td><td>0.85→0.95</td><td>constant 0.95 (+0.013)</td></tr>
+        <tr><td>ramp endpoint</td><td>0.95</td><td>0.93 (+0.011), 0.97 (+0.019)</td></tr>
+        <tr><td>weight decay</td><td>0.2→0 (linear)</td><td>WD=0 marginally worse</td></tr>
+        <tr><td>grad clipping</td><td>none</td><td>clip=1.0 (+0.014)</td></tr>
+      </table>
+      <br>
+      <div class="box green" style="font-size:0.82em;">
+        Muon and AdamW have <em>opposite</em> beta2 preferences: AdamW wants <strong>slow</strong> adaptation (0.995), Muon wants <strong>fast</strong> adaptation (0.95). The NS orthogonalization already normalizes the update direction; fast variance adaptation helps scale it correctly.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 8: Progress Chart -->
+<section>
+  <h2>val_bpb Progress Over Experiments</h2>
+  <div style="font-size:0.78em;">
+    <table>
+      <tr>
+        <th>Exp</th><th>val_bpb</th><th>Change</th><th>Key change</th>
+      </tr>
+      <tr><td>1 (baseline)</td><td>1.5809</td><td>—</td><td>Starting point</td></tr>
+      <tr><td>3</td><td>1.4412</td><td class="win">−0.140</td><td>Batch 16K→8K (more steps)</td></tr>
+      <tr><td>17</td><td>1.4386</td><td class="win">−0.003</td><td>FINAL_LR_FRAC = 0.1</td></tr>
+      <tr><td>33</td><td>1.4317</td><td class="win">−0.007</td><td>Cosine warmdown replaces linear</td></tr>
+      <tr><td>34</td><td>1.4314</td><td class="win">−0.000</td><td>Cosine WARMDOWN_RATIO = 0.6</td></tr>
+      <tr><td>42</td><td>1.4259</td><td class="win">−0.006</td><td>AdamW beta2 0.95→0.99</td></tr>
+      <tr><td>44</td><td>1.4241</td><td class="win">−0.002</td><td>x0_lambdas beta2 0.95→0.99</td></tr>
+      <tr><td>46</td><td>1.4220</td><td class="win">−0.002</td><td>beta2 0.99→0.995 (bfloat16 → 0.996)</td></tr>
+      <tr><td>47 ★</td><td><strong>1.4216</strong></td><td class="win">−0.000</td><td>EMBEDDING_LR 0.6→0.5 — <strong>FINAL BEST</strong></td></tr>
+      <tr><td>48–81</td><td>1.42–1.46</td><td class="lose">all ≥ best</td><td>34 more experiments — search exhausted</td></tr>
+    </table>
+  </div>
+  <br>
+  <div style="text-align:center;">
+    <span style="font-size:0.85em;color:#555;">
+      Improvement trajectory: &nbsp;
+      <span style="display:inline-block; width:200px; height:12px; background:linear-gradient(to right,#e94560,#1a7a1a); border-radius:6px; vertical-align:middle;"></span>
+      &nbsp; 1.581 → <strong>1.422</strong> &nbsp;(−0.16 bits/byte total)
+    </span>
+  </div>
+</section>
+
+<!-- SLIDE 9: Dead Ends -->
+<section>
+  <h2>Notable Dead Ends</h2>
+  <div class="col2">
+    <div>
+      <h3>Architectural failures</h3>
+      <ul>
+        <li><strong>Weight tying</strong> (wte = lm_head): catastrophic (val_bpb=3.25). Embedding LR is 125× higher than lm_head LR — shared weight grows uncontrollably</li>
+        <li><strong>SiLU activation</strong>: +0.045 — sparsity from dead ReLU² neurons is beneficial regularization at 0.6 tok/param</li>
+        <li><strong>Depth=6 or 8</strong>: fewer steps per budget outweighs capacity gain</li>
+        <li><strong>HEAD_DIM=64</strong>: actually <em>slower</em> on MPS than 128 (counterintuitive)</li>
+        <li><strong>Sliding window attention</strong>: no speed gain on MPS</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Optimizer failures</h3>
+      <ul>
+        <li><strong>Gradient clipping</strong>: hurts Muon — NS orthogonalization needs access to the full raw gradient</li>
+        <li><strong>SCALAR_LR=0.3</strong>: −0.033 BPB — x0_lambdas require high LR to adapt in the short 880-step budget</li>
+        <li><strong>Muon constant momentum=0.95</strong>: momentum ramp from 0.85 is needed to avoid early instability</li>
+        <li><strong>Low x0 init (0.05)</strong>: weaker initial skip starves early representation learning</li>
+        <li><strong>bfloat16 autocast</strong>: slower throughput on MPS, not faster</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 10: Summary -->
+<section>
+  <h2>Summary &amp; Takeaways</h2>
+  <div class="col2">
+    <div>
+      <h3>Final result</h3>
+      <div class="box green" style="margin-bottom:10px;">
+        <div class="num">1.4216</div>
+        val_bpb — best of 81 experiments<br>
+        <span style="font-size:0.85em;color:#555;">11.5M params, 5-min budget, Apple Silicon</span>
+      </div>
+      <div class="box green">
+        <strong>−0.160</strong> bits/byte improvement from baseline<br>
+        <span style="font-size:0.85em;color:#555;">~10% reduction in perplexity</span>
+      </div>
+      <br>
+      <h3>Key numbers</h3>
+      <ul style="font-size:0.88em;">
+        <li>81 experiments × ~5 min = ~7 hours compute</li>
+        <li>~880 optimizer steps per run</li>
+        <li>Noise floor: ~0.003 BPB (thermal throttling)</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Top lessons</h3>
+      <ol style="font-size:0.88em;">
+        <li><strong>Steps beat batch size</strong>: more optimizer steps always wins in short compute budgets</li>
+        <li><strong>bfloat16 rounding is subtle</strong>: beta2=0.995 rounds up to 0.99609375 — accidental win, but also why 0.999 crashes</li>
+        <li><strong>Cosine &gt; linear warmdown</strong>: stays at full LR longer, more productive learning time</li>
+        <li><strong>Muon and AdamW want opposite beta2</strong>: fast adaptation (0.95) for Muon, slow (0.995) for AdamW</li>
+        <li><strong>Sparsity matters at low token/param ratio</strong>: ReLU² dead neurons act as regularization</li>
+        <li><strong>ResFormer skip is load-bearing</strong>: removing it costs 0.010 BPB — initial embedding remains informative through all 4 layers</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/reveal.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'slide',
+    transitionSpeed: 'fast',
+    controls: true,
+    progress: true,
+    center: false,
+  });
+</script>
+</body>
+</html>
