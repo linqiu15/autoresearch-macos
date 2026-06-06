@@ -51,3 +51,4 @@ f52ec2b	1.421559	0.0	keep	EMBEDDING_LR 0.6→0.5 tiny improvement with beta2=0.9
 9af16c7	1.427003	0.0	discard	gate-free VE worse (gate provides 0.005 BPB improvement)
 f1b069f	1.435982	0.0	discard	full-dim VE gate (256ch) much worse than 32ch gate
 03119e6	1.427219	0.0	discard	Muon NorMuon beta2 0.95→0.99 worse (fast adaptation is better for Muon)
+75131e3	1.426267	0.0	discard	EMBEDDING_LR 0.5→0.45 worse (0.5 is the sweet spot)
