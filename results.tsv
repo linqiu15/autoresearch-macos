@@ -27,3 +27,4 @@ f35ae5e	1.588314	0.0	discard	ASPECT_RATIO 80 (dim=384, 19.7M, 407 steps) much wo
 2ed3b8b	1.521637	0.0	discard	MPS bfloat16 autocast slower+worse (546 steps, 0.08 MFU)
 caa79c5	1.526301	0.0	discard	x0_lambdas init 0.3 (stronger skip) much worse
 9c2e479	1.503106	0.0	discard	VE gate full dim worse+slower
+afc302f	1.494924	0.0	discard	Muon momentum target 0.90 worse (also throttled 597 steps)
