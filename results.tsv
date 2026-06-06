@@ -57,3 +57,4 @@ c55e904	1.466914	0.0	discard	SiLU activation much worse than ReLU² (sparsity is
 50fceee	1.422918	0.0	discard	WEIGHT_DECAY 0.2→0.15 no improvement (0.2 optimal)
 34d4e23	1.429397	0.0	discard	ADAM beta1 0.8→0.85 worse (0.8 is optimal lower is better)
 9cdd836	1.440139	0.0	discard	Muon momentum target 0.95→0.97 worse (0.95 is optimal)
+ed0b9fc	1.447705	0.0	discard	remove QK norm much worse (unit-norm constraint is essential)
