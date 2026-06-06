@@ -55,3 +55,4 @@ f1b069f	1.435982	0.0	discard	full-dim VE gate (256ch) much worse than 32ch gate
 e96389b	1.425106	0.0	discard	WARMDOWN_RATIO 0.65 worse than 0.6 (0.6 confirmed as sweet spot)
 c55e904	1.466914	0.0	discard	SiLU activation much worse than ReLU² (sparsity is beneficial)
 50fceee	1.422918	0.0	discard	WEIGHT_DECAY 0.2→0.15 no improvement (0.2 optimal)
+34d4e23	1.429397	0.0	discard	ADAM beta1 0.8→0.85 worse (0.8 is optimal lower is better)
