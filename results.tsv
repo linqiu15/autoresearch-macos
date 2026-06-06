@@ -68,3 +68,4 @@ a2cd09e	1.438148	0.0	discard	constant weight decay worse (linear decay to 0 is o
 d927c23	1.432204	0.0	discard	remove ResFormer x0 mechanism worse (x0 skip connections essential, +0.010)
 0e51b52	1.431333	0.0	discard	ADAM beta1 0.8→0.75 worse (0.8 is symmetric peak: 0.75 and 0.85 both ~1.431)
 45f24b5	1.427401	0.0	discard	ve_gate_channels 32→16 worse (32 is optimal, gate needs sufficient capacity)
+d070ad5	1.427317	0.0	discard	Muon beta2 0.95→0.90 worse (0.95 is optimal sweet spot for fast adaptation)
