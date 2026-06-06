@@ -5,3 +5,4 @@ ec38cb8	1.449632	0.0	keep	reduce batch 4x (DEVICE=8 TOTAL=16K) → 440 steps
 58232de	1.765583	0.0	discard	depth=8 (50M params) too few steps (235) to converge
 ff4c03d	1.447394	0.0	discard	warmdown 0.5→0.2 slightly worse (warmdown helps)
 fc8f3bc	1.535501	0.0	discard	HEAD_DIM 128→64 slower on MPS and worse quality
+ba8ca4f	1.452019	0.0	discard	MATRIX_LR 0.04→0.06 slightly worse
