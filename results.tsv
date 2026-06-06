@@ -30,3 +30,4 @@ caa79c5	1.526301	0.0	discard	x0_lambdas init 0.3 (stronger skip) much worse
 afc302f	1.494924	0.0	discard	Muon momentum target 0.90 worse (also throttled 597 steps)
 d42bee4	1.504823	0.0	discard	WEIGHT_DECAY 0.1 throttled run (597 steps 0.09 MFU)
 0415646	1.501228	0.0	discard	WARMDOWN_RATIO 0.4 throttled (598 steps 0.09 MFU)
+df09b27	1.431694	0.0	keep	cosine warmdown (stays high longer) beats linear → NEW BEST
