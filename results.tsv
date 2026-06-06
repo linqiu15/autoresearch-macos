@@ -50,3 +50,4 @@ f52ec2b	1.421559	0.0	keep	EMBEDDING_LR 0.6→0.5 tiny improvement with beta2=0.9
 0fa90b6	1.422234	0.0	discard	WARMDOWN_RATIO 0.5 slightly worse than 0.6 at new optimizer settings
 9af16c7	1.427003	0.0	discard	gate-free VE worse (gate provides 0.005 BPB improvement)
 f1b069f	1.435982	0.0	discard	full-dim VE gate (256ch) much worse than 32ch gate
+03119e6	1.427219	0.0	discard	Muon NorMuon beta2 0.95→0.99 worse (fast adaptation is better for Muon)
