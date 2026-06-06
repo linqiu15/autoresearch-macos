@@ -69,3 +69,4 @@ d927c23	1.432204	0.0	discard	remove ResFormer x0 mechanism worse (x0 skip connec
 0e51b52	1.431333	0.0	discard	ADAM beta1 0.8→0.75 worse (0.8 is symmetric peak: 0.75 and 0.85 both ~1.431)
 45f24b5	1.427401	0.0	discard	ve_gate_channels 32→16 worse (32 is optimal, gate needs sufficient capacity)
 d070ad5	1.427317	0.0	discard	Muon beta2 0.95→0.90 worse (0.95 is optimal sweet spot for fast adaptation)
+b36d382	1.436417	0.0	discard	x0_lambdas init 0.1→0.05 worse (0.1 is optimal, weaker skip hurts)
