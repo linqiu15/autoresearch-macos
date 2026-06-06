@@ -33,3 +33,4 @@ d42bee4	1.504823	0.0	discard	WEIGHT_DECAY 0.1 throttled run (597 steps 0.09 MFU)
 df09b27	1.431694	0.0	keep	cosine warmdown (stays high longer) beats linear → NEW BEST
 91f1f92	1.431353	0.0	keep	WARMDOWN_RATIO 0.6 cosine slightly better than 0.5
 0ed0af5	1.431871	0.0	discard	WARMDOWN_RATIO 0.7 cosine worse (0.6 is sweet spot)
+3ef402e	1.434403	0.0	discard	FINAL_LR_FRAC 0.1→0.05 cosine worse (0.1 is sweet spot)
