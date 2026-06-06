@@ -328,19 +328,20 @@ polar_express_coeffs = [
 
 
 def adamw_step_fused(p, grad, exp_avg, exp_avg_sq, step_t, lr_t, beta1_t, beta2_t, eps_t, wd_t):
-    # Move scalars to correct device and dtype
-    step_t = step_t.to(device=p.device, dtype=p.dtype)
+    # Compute (1-beta) and bias corrections in float32 before casting to p.dtype.
+    # Avoids catastrophic cancellation when beta is close to 1.0 in low-precision dtypes
+    # (e.g. 0.999 rounds to 1.0 in bfloat16, making 1-beta2=0 → NaN).
+    one_minus_b1 = (1.0 - beta1_t).to(device=p.device, dtype=p.dtype)
+    one_minus_b2 = (1.0 - beta2_t).to(device=p.device, dtype=p.dtype)
+    bias1 = (1.0 - beta1_t ** step_t).to(device=p.device, dtype=p.dtype)
+    bias2 = (1.0 - beta2_t ** step_t).to(device=p.device, dtype=p.dtype)
     lr_t = lr_t.to(device=p.device, dtype=p.dtype)
-    beta1_t = beta1_t.to(device=p.device, dtype=p.dtype)
-    beta2_t = beta2_t.to(device=p.device, dtype=p.dtype)
     eps_t = eps_t.to(device=p.device, dtype=p.dtype)
     wd_t = wd_t.to(device=p.device, dtype=p.dtype)
-    
+
     p.mul_(1 - lr_t * wd_t)
-    exp_avg.lerp_(grad, 1 - beta1_t)
-    exp_avg_sq.lerp_(grad.square(), 1 - beta2_t)
-    bias1 = 1 - beta1_t ** step_t
-    bias2 = 1 - beta2_t ** step_t
+    exp_avg.lerp_(grad, one_minus_b1)
+    exp_avg_sq.lerp_(grad.square(), one_minus_b2)
     denom = (exp_avg_sq / bias2).sqrt() + eps_t
     step_size = lr_t / bias1
     p.add_(exp_avg / denom, alpha=-step_size)
@@ -493,7 +494,7 @@ UNEMBEDDING_LR = 0.004  # learning rate for lm_head (Adam)
 MATRIX_LR = 0.04        # learning rate for matrix parameters (Muon)
 SCALAR_LR = 0.5         # learning rate for per-layer scalars (Adam)
 WEIGHT_DECAY = 0.2      # cautious weight decay for Muon
-ADAM_BETAS = (0.8, 0.997) # Adam beta1, beta2 (safely below bf16 crash threshold 0.998)
+ADAM_BETAS = (0.8, 0.998) # Adam beta1, beta2 (bf16 precision fix enables values above 0.996)
 WARMUP_RATIO = 0.0      # fraction of time budget for LR warmup
 WARMDOWN_RATIO = 0.6    # fraction of time budget for LR warmdown
 FINAL_LR_FRAC = 0.1     # final LR as fraction of initial
