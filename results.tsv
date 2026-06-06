@@ -64,3 +64,4 @@ ed0b9fc	1.447705	0.0	discard	remove QK norm much worse (unit-norm constraint is 
 55167ba	1.442223	0.0	discard	Q-only norm worse — K normalization also essential for stability
 b804e1b	1.431807	0.0	discard	MATRIX_LR 0.04→0.042 worse (0.04 remains optimal)
 cd1c787	1.439811	0.0	discard	RoPE base 10000→50000 worse (10000 optimal for 2048-token context)
+a2cd09e	1.438148	0.0	discard	constant weight decay worse (linear decay to 0 is optimal)
