@@ -35,3 +35,4 @@ df09b27	1.431694	0.0	keep	cosine warmdown (stays high longer) beats linear → N
 0ed0af5	1.431871	0.0	discard	WARMDOWN_RATIO 0.7 cosine worse (0.6 is sweet spot)
 3ef402e	1.434403	0.0	discard	FINAL_LR_FRAC 0.1→0.05 cosine worse (0.1 is sweet spot)
 7258e09	1.431941	0.0	discard	UNEMBEDDING_LR 0.008 slightly worse (0.004 optimal)
+93284f6	1.435536	0.0	discard	WEIGHT_DECAY 0.3 worse (0.2 optimal)
