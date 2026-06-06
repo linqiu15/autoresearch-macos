@@ -71,3 +71,4 @@ d927c23	1.432204	0.0	discard	remove ResFormer x0 mechanism worse (x0 skip connec
 d070ad5	1.427317	0.0	discard	Muon beta2 0.95→0.90 worse (0.95 is optimal sweet spot for fast adaptation)
 b36d382	1.436417	0.0	discard	x0_lambdas init 0.1→0.05 worse (0.1 is optimal, weaker skip hurts)
 f7d97d8	1.454293	0.0	discard	SCALAR_LR 0.5→0.3 much worse (x0_lambdas need high LR to adapt quickly)
+3300fdf	1.423884	0.0	discard	Muon weight_decay=0 marginally worse (linear WD decay is beneficial)
