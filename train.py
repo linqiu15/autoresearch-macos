@@ -93,7 +93,7 @@ class CausalSelfAttention(nn.Module):
 
         cos, sin = cos_sin
         q, k = apply_rotary_emb(q, cos, sin), apply_rotary_emb(k, cos, sin)
-        q = norm(q)
+        q, k = norm(q), norm(k)
 
         # PyTorch SDPA without FlashAttention 3
         # Expand heads for KV based on GQA
@@ -490,7 +490,7 @@ WINDOW_PATTERN = "L"    # sliding window pattern: L=full, S=half context
 TOTAL_BATCH_SIZE = 2**13 # ~8K tokens per optimizer step (more steps on slow MPS)
 EMBEDDING_LR = 0.5      # learning rate for token embeddings (Adam)
 UNEMBEDDING_LR = 0.004  # learning rate for lm_head (Adam)
-MATRIX_LR = 0.04        # learning rate for matrix parameters (Muon)
+MATRIX_LR = 0.042       # learning rate for matrix parameters (Muon)
 SCALAR_LR = 0.5         # learning rate for per-layer scalars (Adam)
 WEIGHT_DECAY = 0.2      # cautious weight decay for Muon
 ADAM_BETAS = (0.8, 0.995) # Adam beta1, beta2 (rounds to 0.996 in bfloat16 — sweet spot)

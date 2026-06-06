@@ -61,3 +61,4 @@ ed0b9fc	1.447705	0.0	discard	remove QK norm much worse (unit-norm constraint is 
 5e304cf	3.245437	0.0	discard	weight tying init bug: wte std=1.0 saturates lm_head logits
 7f29843	3.346398	0.0	discard	weight tying fixed init still fails (embedding LR 125x too high for lm_head)
 9f38cba	1.438138	0.0	discard	VE all layers still worse (819 steps, larger model hurts at this budget)
+55167ba	1.442223	0.0	discard	Q-only norm worse — K normalization also essential for stability
