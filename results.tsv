@@ -43,3 +43,4 @@ a4c0628	1.425890	0.0	keep	ADAM_BETAS beta2 0.95→0.99 big win (+0.005) → NEW 
 8df76b9	0.000000	0.0	crash	beta2 0.999 NaN (rounds to 1.0 in bfloat16 → div by zero bias corr)
 ac5e3c7	1.424099	0.0	keep	x0_lambdas beta2 0.95→0.99 consistent with global beta2 improvement
 f49d1bf	1.431927	0.0	discard	EMBEDDING_LR 0.6→0.4 worse (0.6 still optimal with beta2=0.99)
+dac7df4	1.422042	0.0	keep	beta2 0.99→0.995 (bf16 rounds to 0.996, trend continues) → NEW BEST
