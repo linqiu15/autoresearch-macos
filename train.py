@@ -289,6 +289,20 @@ class GPT(nn.Module):
             group["initial_lr"] = group["lr"]
         return optimizer
 
+    @torch.no_grad()
+    def generate(self, idx, max_new_tokens, temperature=1.0, top_k=None):
+        for _ in range(max_new_tokens):
+            idx_cond = idx if idx.size(1) <= self.config.sequence_len else idx[:, -self.config.sequence_len:]
+            logits = self(idx_cond)
+            logits = logits[:, -1, :] / temperature
+            if top_k is not None:
+                v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                logits[logits < v[:, [-1]]] = float('-inf')
+            probs = F.softmax(logits, dim=-1)
+            idx_next = torch.multinomial(probs, num_samples=1)
+            idx = torch.cat((idx, idx_next), dim=1)
+        return idx
+
     def forward(self, idx, targets=None, reduction='mean'):
         B, T = idx.size()
         assert T <= self.cos.size(1)
@@ -707,3 +721,18 @@ print(f"total_tokens_M:   {total_tokens / 1e6:.1f}")
 print(f"num_steps:        {step}")
 print(f"num_params_M:     {num_params / 1e6:.1f}")
 print(f"depth:            {DEPTH}")
+
+# Text samples
+print("\n--- Samples (temp=0.8, top_k=200) ---")
+sample_prompts = [
+    "The",
+    "In 2024, scientists discovered",
+    "Once upon a time",
+]
+for prompt in sample_prompts:
+    tokens = tokenizer.encode(prompt)
+    idx = torch.tensor([tokens], dtype=torch.long, device=device)
+    out = model.generate(idx, max_new_tokens=200, temperature=0.8, top_k=200)
+    print(f"[{prompt!r}]")
+    print(tokenizer.decode(out[0].tolist()))
+    print()
