@@ -8,3 +8,4 @@ fc8f3bc	1.535501	0.0	discard	HEAD_DIM 128→64 slower on MPS and worse quality
 ba8ca4f	1.452019	0.0	discard	MATRIX_LR 0.04→0.06 slightly worse
 404f4e8	1.527871	0.0	discard	no value embeddings worse (VE important at this scale)
 faa3966	1.474682	0.0	discard	batch 4K/DEVICE=2 too noisy (1567 steps but worse)
+be7deec	1.441431	0.0	discard	ADAM beta1 0.8→0.9 no improvement
