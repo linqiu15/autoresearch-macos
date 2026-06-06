@@ -79,3 +79,4 @@ aa91f8d	1.435297	0.0	discard	gradient clipping max_norm=1.0 worse (no clip is op
 902bec5	1.434862	0.0	discard	constant Muon momentum 0.95 worse (0.85→0.95 ramp essential for early stability)
 b937e67	1.424942	0.0	discard	x0_lambdas beta2 0.99→0.995 marginally worse (0.99 faster adaptation better for scalars)
 82f1cb4	1.435661	0.0	discard	resid_lambdas LR 10x faster much worse (very slow LR 0.01x is intentional for stability)
+09ae12f	1.444891	0.0	discard	ve_gate init -1.0 much worse (neutral gate=1.0 at init is optimal)
