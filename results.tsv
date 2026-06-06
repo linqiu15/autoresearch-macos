@@ -10,3 +10,4 @@ ba8ca4f	1.452019	0.0	discard	MATRIX_LR 0.04→0.06 slightly worse
 faa3966	1.474682	0.0	discard	batch 4K/DEVICE=2 too noisy (1567 steps but worse)
 be7deec	1.441431	0.0	discard	ADAM beta1 0.8→0.9 no improvement
 b3bc6c3	1.499464	0.0	discard	depth=6 aspect=42 (15M params, 618 steps) worse than depth=4
+78a02f3	1.452528	0.0	discard	MQA n_kv_head=1 worse (KV heads matter)
