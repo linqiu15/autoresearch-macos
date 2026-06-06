@@ -75,3 +75,4 @@ f7d97d8	1.454293	0.0	discard	SCALAR_LR 0.5→0.3 much worse (x0_lambdas need hig
 7830001	1.443825	0.0	discard	SCALAR_LR 0.5→0.7 much worse (0.5 confirmed optimal, symmetric degradation both sides)
 33d9024	1.444050	0.0	discard	x0_lambdas beta1 0.96→0.8 much worse (high momentum needed for smooth x0 updates)
 d143a90	1.438193	0.0	discard	WEIGHT_DECAY 0.2→0.25 worse (0.2 definitively optimal, searched 0.15/0.25/0.3 all worse)
+aa91f8d	1.435297	0.0	discard	gradient clipping max_norm=1.0 worse (no clip is optimal, NS orthog needs full gradients)

@@ -595,8 +595,7 @@ def get_lr_multiplier(progress):
         return FINAL_LR_FRAC + (1.0 - FINAL_LR_FRAC) * cos_factor
 
 def get_muon_momentum(step):
-    frac = min(step / 300, 1)
-    return (1 - frac) * 0.85 + frac * 0.95
+    return 0.95
 
 def get_weight_decay(progress):
     return WEIGHT_DECAY  # constant throughout training
@@ -632,7 +631,6 @@ while True:
     lrm = get_lr_multiplier(progress)
     muon_momentum = get_muon_momentum(step)
     muon_weight_decay = get_weight_decay(progress)
-    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
     for group in optimizer.param_groups:
         group["lr"] = group["initial_lr"] * lrm
         if group['kind'] == 'muon':
