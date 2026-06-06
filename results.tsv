@@ -47,3 +47,4 @@ dac7df4	1.422042	0.0	keep	beta2 0.99→0.995 (bf16 rounds to 0.996, trend contin
 5cc2167	1.422984	0.0	discard	beta2 0.997 no better (same bf16 floor; float32 params prefer 0.995)
 9c370a9	1.429237	0.0	discard	precision fix+beta2=0.998 worse (fix lowers bf16 effective from 0.996 to 0.995; 0.998 too high)
 f52ec2b	1.421559	0.0	keep	EMBEDDING_LR 0.6→0.5 tiny improvement with beta2=0.995 → NEW BEST
+0fa90b6	1.422234	0.0	discard	WARMDOWN_RATIO 0.5 slightly worse than 0.6 at new optimizer settings
