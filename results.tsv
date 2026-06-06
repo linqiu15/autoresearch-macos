@@ -17,3 +17,4 @@ e5e5bbb	1.438917	0.0	keep	FINAL_LR_FRAC 0→0.05 (don't decay to zero)
 cccd7a1	1.438628	0.0	keep	FINAL_LR_FRAC 0.05→0.1
 b7edcd2	1.440576	0.0	discard	FINAL_LR_FRAC 0.1→0.2 worse (0.1 is sweet spot)
 bf24520	1.443064	0.0	discard	SSSL window pattern worse (no step gain on MPS)
+c16f399	1.441589	0.0	discard	WEIGHT_DECAY 0.2→0.0 slightly worse
