@@ -186,7 +186,7 @@ class GPT(nn.Module):
             torch.nn.init.zeros_(block.mlp.c_proj.weight)
         # Per-layer scalars
         self.resid_lambdas.fill_(1.0)
-        self.x0_lambdas.fill_(0.1)
+        self.x0_lambdas.fill_(0.3)
         # Value embeddings
         for ve in self.value_embeds.values():
             torch.nn.init.uniform_(ve.weight, -s, s)
@@ -519,8 +519,8 @@ device = torch.device(device_type)
 # Autocast context
 if device_type == "cuda":
     autocast_ctx = torch.amp.autocast(device_type="cuda", dtype=torch.bfloat16)
-elif device_type == "mps":
-    autocast_ctx = torch.amp.autocast(device_type="mps", dtype=torch.bfloat16)
+elif device_type == "cpu":
+    autocast_ctx = torch.amp.autocast(device_type="cpu", dtype=torch.bfloat16)
 else:
     import contextlib
     autocast_ctx = contextlib.nullcontext()
