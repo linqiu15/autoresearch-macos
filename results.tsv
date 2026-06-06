@@ -28,3 +28,5 @@ f35ae5e	1.588314	0.0	discard	ASPECT_RATIO 80 (dim=384, 19.7M, 407 steps) much wo
 caa79c5	1.526301	0.0	discard	x0_lambdas init 0.3 (stronger skip) much worse
 9c2e479	1.503106	0.0	discard	VE gate full dim worse+slower
 afc302f	1.494924	0.0	discard	Muon momentum target 0.90 worse (also throttled 597 steps)
+d42bee4	1.504823	0.0	discard	WEIGHT_DECAY 0.1 throttled run (597 steps 0.09 MFU)
+0415646	1.501228	0.0	discard	WARMDOWN_RATIO 0.4 throttled (598 steps 0.09 MFU)
