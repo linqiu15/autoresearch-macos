@@ -73,3 +73,4 @@ b36d382	1.436417	0.0	discard	x0_lambdas init 0.1→0.05 worse (0.1 is optimal, w
 f7d97d8	1.454293	0.0	discard	SCALAR_LR 0.5→0.3 much worse (x0_lambdas need high LR to adapt quickly)
 3300fdf	1.423884	0.0	discard	Muon weight_decay=0 marginally worse (linear WD decay is beneficial)
 7830001	1.443825	0.0	discard	SCALAR_LR 0.5→0.7 much worse (0.5 confirmed optimal, symmetric degradation both sides)
+33d9024	1.444050	0.0	discard	x0_lambdas beta1 0.96→0.8 much worse (high momentum needed for smooth x0 updates)
